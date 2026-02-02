@@ -197,7 +197,18 @@
 		},
 	)
 
+	{% match (func.return_type(), func.throws_type()) -%}
+	{%- when (Some(return_type), Some(e)) %}
+	if err != nil {
+		var _uniffiDefaultValue {{ return_type|type_name(ci) }}
+		return _uniffiDefaultValue, err
+	}
+	return res, nil
+	{%- when (None, Some(e)) %}
+	return err.AsError()
+	{%- else %}
 	{% call func_return_vars(func, prefix = "return") %}
+	{%- endmatch %}
 {%- endmacro -%}
 
 {%- macro lower_fn_call(arg) -%}
